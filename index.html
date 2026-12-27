@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OLMoE from Scratch — Sparse MoE Language Model in the Browser</title>
+  <meta name="description" content="A 16.4M-parameter OLMoE-style mixture-of-experts language model trained from scratch on WikiText-103. Pick from a fixed menu of curated prompts and watch it generate in your browser — no server, no API.">
+  <meta name="theme-color" content="#f3efe5">
+  <meta property="og:title" content="OLMoE from Scratch — 64 experts, 8 per token">
+  <meta property="og:description" content="A 16.4M-parameter sparse MoE language model trained from scratch on WikiText-103. Runs 100% in your browser with a fixed menu of curated prompts.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://rajeev-kumar-se.github.io/text-generation-demo/">
+  <link rel="canonical" href="https://rajeev-kumar-se.github.io/text-generation-demo/">
+  <meta property="og:image:alt" content="OLMoE from Scratch: a tiny sparse mixture-of-experts language model that runs entirely in the browser.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="OLMoE from Scratch — 64 experts, 8 per token">
+  <meta name="twitter:description" content="A 16.4M-parameter sparse MoE language model trained from scratch on WikiText-103. Runs 100% in your browser.">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./data.js"></script>
+  <script defer src="./olmoe_engine.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#console">Skip to the generator</a>
+
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="OLMoE from Scratch, home">
+      <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true">
+        <rect width="28" height="28" rx="6" fill="#111215"/>
+        <rect x="4" y="4" width="4.5" height="4.5" fill="#ff4a1c"/>
+        <rect x="9.5" y="4" width="4.5" height="4.5" fill="#f3efe5"/>
+        <rect x="15" y="4" width="4.5" height="4.5" fill="#3b4252"/>
+        <rect x="4" y="9.5" width="4.5" height="4.5" fill="#3b4252"/>
+        <rect x="9.5" y="9.5" width="4.5" height="4.5" fill="#ff4a1c"/>
+        <rect x="15" y="9.5" width="4.5" height="4.5" fill="#f3efe5"/>
+        <rect x="4" y="15" width="4.5" height="4.5" fill="#f3efe5"/>
+        <rect x="9.5" y="15" width="4.5" height="4.5" fill="#3b4252"/>
+        <rect x="15" y="15" width="4.5" height="4.5" fill="#ff4a1c"/>
+        <rect x="19.5" y="19.5" width="4.5" height="4.5" fill="#ff4a1c"/>
+      </svg>
+      <span class="brand-text">
+        <span class="brand-title">OLMoE from Scratch</span>
+        <span class="brand-sub">Sparse MoE demo · WikiText-103</span>
+      </span>
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="#how">How it works</a>
+      <a href="#receipts">Receipts</a>
+      <a class="nav-ext" href="https://github.com/rajeev-kumar-se/text-generation-demo" target="_blank" rel="noopener">Source <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <div class="wrap">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-main">
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> Open Mixture-of-Experts · in the browser</p>
+          <h1 id="hero-title">64 experts.<br><em>8</em> per token.<span class="small-line">Trained from scratch on WikiText-103.</span></h1>
+        </div>
+        <div class="hero-side">
+          <p class="lede">
+            A <strong>16.4M-parameter OLMoE-style language model</strong> — 64 fine-grained SwiGLU experts per layer, top-8 dropless routing, only 3.98M parameters active per token — trained from scratch on WikiText-103. Pick one of the fixed prompts and watch every token get routed live, right here in your browser.
+          </p>
+          <dl class="hero-stats" aria-label="Model at a glance">
+            <div class="stat">
+              <dt>Total params</dt>
+              <dd>16.4<small>M</small></dd>
+            </div>
+            <div class="stat">
+              <dt>Active / token</dt>
+              <dd>3.98<small>M</small></dd>
+            </div>
+            <div class="stat">
+              <dt>Experts</dt>
+              <dd>64<small> top-8</small></dd>
+            </div>
+            <div class="stat">
+              <dt>Vocab</dt>
+              <dd>4096<small> BPE</small></dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+    </div>
+
+    <!-- ───────────────────────────── console ───────────────────────────── -->
+    <div class="wrap console" id="console">
+      <div class="window">
+        <div class="window-bar">
+          <span class="wb-title"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>olmoe_v2_int8 · pure-JS inference · no server</span>
+          <span class="wb-meta" id="model-meta">loading model…</span>
+        </div>
+
+        <div class="console-grid">
+          <form class="prompt-panel" id="prompt-form" aria-label="Curated prompt menu">
+            <div class="panel-label"><span>Curated prompts</span><span class="count" id="prompt-count">8 fixed</span></div>
+            <div class="prompt-list" id="prompt-list" role="group" aria-label="Choose a prompt"></div>
+            <p class="prompt-note">
+              <strong>Closed menu on purpose.</strong> This is a tiny base language model, not an instruction-tuned assistant — these prompts are fixed, hand-picked continuations that the model handles well. Free-form prompt input is intentionally not supported.
+            </p>
+          </form>
+
+          <section class="output-panel" aria-label="Model output">
+            <div class="output-head">
+              <div class="panel-label"><span>Completion</span><span class="count" id="run-config">—</span></div>
+              <button class="run-btn" id="run-btn" type="button" disabled>
+                <span class="spark" aria-hidden="true">▶</span> Generate
+              </button>
+            </div>
+
+            <div class="output-stage">
+              <pre class="output-text" id="output-text" aria-live="polite"><span class="prompt-echo">Loading the model…</span></pre>
+              <div class="output-foot">
+                <span class="status"><i class="status-dot" id="status-dot" aria-hidden="true"></i><span id="status-text">fetching 17.0 MB int8 weights</span></span>
+                <button class="copy-btn" id="copy-btn" type="button" disabled>copy text</button>
+              </div>
+              <div class="loading-veil" id="loading-veil">
+                <strong id="veil-title">Loading OLMoE v2</strong>
+                <span id="veil-detail">Downloading int8 weights…</span>
+                <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progress-fill"></div></div>
+              </div>
+            </div>
+
+            <div class="routing-panel" style="margin: 0 -22px -18px; border-radius: 0 0 0 0; border-left: 0; border-right: 0; border-bottom: 0;">
+              <div class="routing-head">
+                <span>Routing · active top-8 experts per layer</span>
+                <span class="hint">brighter = higher router weight · updated every generated token</span>
+              </div>
+              <div class="routing-grid" id="routing-grid"></div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- ───────────────────────────── honesty ───────────────────────────── -->
+    <div class="wrap">
+      <div class="honesty">
+        <div class="honest-card is-can">
+          <h3>What it can do</h3>
+          <p>Continue encyclopedic, Wikipedia-style text from the fixed prompts: headers, dates, place names, and the punctuation rhythms of WikiText-103.</p>
+          <p>Show sparse routing honestly: each generated token activates 8 of 64 experts in each of 4 layers, and the strip below the text lights up the ones the router picked.</p>
+        </div>
+        <div class="honest-card is-cannot">
+          <h3>What it cannot do</h3>
+          <p>Follow instructions, answer questions, chat, or reason. There is no instruction tuning, no RLHF, and no facts database — any factual-sounding sentence is a statistical continuation and may be wrong.</p>
+          <p>Reliably handle arbitrary prompts. Free-form input is closed for that reason; even the curated completions will drift, repeat, or break after a sentence or two.</p>
+        </div>
+        <div class="honest-card">
+          <h3>Why this build exists</h3>
+          <p>An earlier byte-level version (0.86M parameters, 64-byte context, up to 10k steps) produced word salad. This rebuild fixes the embedding initialization, moves to a 4096-token byte-level BPE tokenizer, trains on WikiText-103 for millions of tokens, and replaces the Python expert loop with exact batched expert GEMMs.</p>
+          <p>Every number on this page comes from a single free-GPU training run; see the receipts below.</p>
+        </div>
+      </div>
+
+      <dl class="metric-strip" aria-label="Held-out test metrics">
+        <div class="metric">
+          <dt>Test bits / byte</dt>
+          <dd data-stat="test_bpc">—</dd>
+          <span class="metric-sub">WikiText-2 raw test</span>
+        </div>
+        <div class="metric">
+          <dt>Test perplexity</dt>
+          <dd data-stat="test_ppl">—</dd>
+          <span class="metric-sub">per BPE token</span>
+        </div>
+        <div class="metric">
+          <dt>Test cross-entropy</dt>
+          <dd data-stat="test_ce">—</dd>
+          <span class="metric-sub">nats / token</span>
+        </div>
+        <div class="metric">
+          <dt>Top-1 accuracy</dt>
+          <dd data-stat="top1">—</dd>
+          <span class="metric-sub">next-token, test</span>
+        </div>
+        <div class="metric">
+          <dt>Tokens seen</dt>
+          <dd data-stat="tokens_seen">—</dd>
+          <span class="metric-sub" data-stat="epochs_sub">WikiText-103 train</span>
+        </div>
+      </dl>
+    </div>
+
+    <!-- ─────────────────────────── how it works ────────────────────────── -->
+    <div class="wrap section" id="how">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> Architecture</p>
+          <h2>Same sparse block as OLMoE, <em>small enough</em> to run in JavaScript.</h2>
+        </div>
+        <p>
+          The block follows the OLMoE paper and reference code: pre-norm RMSNorm, 6-head causal attention with RoPE and QK-Norm, then a token-choice top-8 router over 64 SwiGLU experts. There are no shared experts and nothing is dropped. The browser runs the same equations as the Python model, quantized to int8 per output row.
+        </p>
+      </div>
+
+      <div class="arch">
+        <div class="arch-diagram" aria-label="Model architecture diagram">
+          <div class="arch-flow">
+            <div class="arch-node">
+              <div class="an-title">Byte-level BPE tokens <span>vocab 4,096 · context 256</span></div>
+              <p>WikiText-103 raw text, tokenized with a 4,096-token byte-level BPE trained on the training split; no word-level vocabulary, so any UTF-8 text round-trips.</p>
+            </div>
+            <div class="arch-arrow" aria-hidden="true">↓</div>
+            <div class="arch-node">
+              <div class="an-title">Token embedding <span>4,096 × 192 · untied LM head</span></div>
+              <p>Truncated-normal init, std 0.02, cutoff 3σ — the same init as OLMoE weights, embeddings included.</p>
+            </div>
+            <div class="arch-arrow" aria-hidden="true">↓</div>
+            <div class="arch-block">
+              <div class="arch-block-label"><span>× 4 transformer blocks</span><span>pre-norm residual</span></div>
+              <div class="arch-node">
+                <div class="an-title">RMSNorm → attention → residual <span>6 heads × 32 dim</span></div>
+                <p>Causal self-attention with RoPE (θ = 10,000) and QK-Norm over the full q/k projections. Residual connections feed the MoE half.</p>
+              </div>
+              <div class="arch-arrow" aria-hidden="true">↓</div>
+              <div class="arch-node is-moe">
+                <div class="an-title">RMSNorm → router → top-8 MoE → residual <span>64 SwiGLU experts, width 96</span></div>
+                <div class="moe-split" style="margin-top: 10px;">
+                  <div class="expert-bank" id="arch-expert-bank" aria-hidden="true"></div>
+                  <div class="moe-math">
+                    <b>y</b> = Σ<sub>i∈Top8</sub> p<sub>i</sub> · Expert<sub>i</sub>(x)<br>
+                    Expert: SiLU(xW<sub>gate</sub>) ⊙ (xW<sub>up</sub>) W<sub>down</sub><br>
+                    LB = E · Σ f<sub>i</sub> P<sub>i</sub> · λ = 0.01<br>
+                    z-loss = mean(logsumexp(router logits)²) · β = 0.001
+                  </div>
+                </div>
+              </div>
+              <div class="arch-arrow" aria-hidden="true">↓</div>
+              <div class="arch-node">
+                <div class="an-title">Final RMSNorm → LM head <span>192 → 4,096 logits</span></div>
+                <p>Softmax over the BPE vocabulary; sampling with temperature and top-p.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="arch-side">
+          <div class="fact-card is-dark">
+            <h3>In the browser</h3>
+            <p>One static <code>17.0 MB</code> int8 weight file, a pure-JavaScript forward pass with a per-layer KV cache, and no ONNX runtime, no WebGPU requirement, no network calls after load.</p>
+            <p>Each token runs all 4 layers over just 8 of 64 experts per layer — about 3.2M multiply-adds per token in plain JS.</p>
+          </div>
+          <div class="fact-card">
+            <h3>During training</h3>
+            <p>The Python model evaluates all 64 experts exactly (dropless) using padded batched GEMMs instead of a Python loop over experts — the same router, the same top-8, one batched call per gate/up and down projection.</p>
+            <p><code>AdamW</code> with OLMoE's betas (0.9, 0.95), weight decay 0.1, linear warmup to 2.5e-3 and cosine decay to 10%, grad clip 1.0, fp16 autocast.</p>
+          </div>
+          <div class="fact-card">
+            <h3>Quantization</h3>
+            <p>Matrices are symmetric int8 per output row with fp32 row scales; routers, norms, and the router's fp32 softmax stay full precision.</p>
+            <p>Int8-simulated test CE: <strong data-stat="int8_test_ce">—</strong> (fp32: <span data-stat="fp32_test_ce">—</span>).</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- ───────────────────────────── receipts ──────────────────────────── -->
+    <div class="wrap section" id="receipts">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> Receipts</p>
+          <h2>One seed, one T4, <em>every number</em> from the run log.</h2>
+        </div>
+        <p>
+          Trained on the WikiText-103 raw training split, validated on the standard WikiText-103/2 validation split, and tested once on the official WikiText-2 raw test split after checkpoint selection. Bits per byte uses the measured bytes-per-token ratio so it is comparable across tokenizers.
+        </p>
+      </div>
+
+      <div class="two-col">
+        <div class="table-card">
+          <div class="table-scroll">
+            <table class="receipts">
+              <tbody>
+                <tr><th scope="row">Model</th><td><code>OLMoE</code>: d=192, 4 blocks, 6 heads, 64 experts, top-8, expert width 96</td></tr>
+                <tr><th scope="row">Parameters</th><td>16,370,880 total · 3,984,576 active/token (24.3%) · untied embeddings</td></tr>
+                <tr><th scope="row">Data</th><td>WikiText-103 raw train · 4,096-vocab byte-level BPE trained on 50M chars · context 256 tokens</td></tr>
+                <tr><th scope="row">Optimizer</th><td><code>AdamW</code> · β = (0.9, 0.95) · ε = 1e-8 · wd = 0.1 · clip = 1.0</td></tr>
+                <tr><th scope="row">Schedule</th><td>Linear warmup 1,000 steps → cosine decay to 10% · peak LR <span data-stat="peak_lr">—</span></td></tr>
+                <tr><th scope="row">Batch</th><td data-stat="batch_line">—</td></tr>
+                <tr><th scope="row">Aux losses</th><td>0.01 load-balancing + 0.001 router z-loss (dropless top-8)</td></tr>
+                <tr><th scope="row">Hardware / time</th><td data-stat="runtime_line">—</td></tr>
+                <tr><th scope="row">Test split</th><td>WikiText-2 raw test · <span data-stat="test_tokens">—</span> tokens · <span data-stat="test_bytes">—</span> bytes</td></tr>
+                <tr><th scope="row">Test metrics</th><td>CE <span data-stat="test_ce">—</span> · PPL <span data-stat="test_ppl">—</span> · <span data-stat="test_bpc">—</span> bits/byte · top-1 <span data-stat="top1">—</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <div class="table-card" style="margin-top: 0;">
+            <div class="table-scroll">
+              <table class="receipts">
+                <thead>
+                  <tr><th scope="col" style="width: 46%;">Compared with v1</th><th scope="col">v1 (repo)</th><th scope="col">v2 (this page)</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">Tokenizer</th><td>bytes, 256</td><td>byte-level BPE, 4096</td></tr>
+                  <tr><th scope="row">Context</th><td>64 bytes</td><td>256 tokens (~900 bytes)</td></tr>
+                  <tr><th scope="row">Training data</th><td>WikiText-2 train, 10.3 MB</td><td>WikiText-103 train, 540 MB</td></tr>
+                  <tr><th scope="row">Params total / active</th><td>0.86M / 0.17M</td><td>16.37M / 3.98M</td></tr>
+                  <tr><th scope="row">Embedding init</th><td>PyTorch default std 1.0</td><td>truncated normal std 0.02</td></tr>
+                  <tr><th scope="row">Optimizer</th><td>AdamW defaults, constant 3e-3</td><td>OLMoE betas, wd 0.1, warmup + cosine</td></tr>
+                  <tr><th scope="row">MoE compute</th><td>Python loop over 64 experts</td><td>exact padded batched GEMMs</td></tr>
+                  <tr><th scope="row">Test bits/byte</th><td>2.230 (2k steps) / 1.910 (10k)</td><td><span data-stat="test_bpc">—</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <p style="margin-top: 14px; font-size: 0.8rem; color: var(--muted); line-height: 1.6;">
+            The browser model is exported directly from the best-validation checkpoint; no separate distillation or fine-tuning step is applied before quantization. All weights and evaluation metadata needed by this demo are served from this static site.
+          </p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>
+        A static page: no backend, no API keys, no tracking, and no inference cost beyond your own browser. The 17.0 MB int8 model and tokenizer table are fetched once from the same static site. Contents of the completions are the model's, not a claim of fact.
+      </p>
+      <div class="footer-links">
+        <a href="https://github.com/rajeev-kumar-se/text-generation-demo" target="_blank" rel="noopener">This demo's source ↗</a>
+        <a href="https://arxiv.org/abs/2409.02060" target="_blank" rel="noopener">OLMoE paper ↗</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
