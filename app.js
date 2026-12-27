@@ -48,6 +48,21 @@
     };
   }
 
+  function randomSeed() {
+    if (window.crypto && typeof window.crypto.getRandomValues === "function") {
+      const buf = new Uint32Array(1);
+      window.crypto.getRandomValues(buf);
+      return buf[0];
+    }
+    return (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0;
+  }
+
+  function formatRunConfig(p, seed) {
+    const span = (p.min_new && p.min_new < p.max_new) ? (p.min_new + "–" + p.max_new) : String(p.max_new);
+    const seedLabel = seed === null || seed === undefined ? "new seed each run" : "seed " + seed;
+    return seedLabel + " · T " + p.temperature + " · top-p " + p.top_p + " · " + span + " tok";
+  }
+
   function fmtInt(n) {
     return Number(n).toLocaleString("en-US");
   }
@@ -206,8 +221,7 @@
     buttons.forEach((b, i) => b.setAttribute("aria-pressed", i === selected ? "true" : "false"));
     const p = (DATA.prompts || [])[selected];
     if (p && runConfig) {
-      const span = (p.min_new && p.min_new < p.max_new) ? (p.min_new + "–" + p.max_new) : String(p.max_new);
-      runConfig.textContent = "seed " + p.seed + " · T " + p.temperature + " · top-p " + p.top_p + " · " + span + " tok";
+      runConfig.textContent = formatRunConfig(p, null);
     }
   }
 
@@ -371,6 +385,8 @@
     const p = (DATA.prompts || [])[selected];
     if (!p) return;
     busy = true;
+    const seed = randomSeed();
+    runConfig.textContent = formatRunConfig(p, seed);
     runBtn.disabled = true;
     copyBtn.disabled = true;
     resetRouting();
@@ -403,7 +419,7 @@
       }
       if (!logits) throw new Error("empty prompt token list");
 
-      const rng = mulberry32(p.seed);
+      const rng = mulberry32(seed);
       const genIds = [];
       const t0 = performance.now();
       let lastYield = t0;

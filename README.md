@@ -11,7 +11,8 @@ backend, no API, no ONNX runtime, no WebGPU requirement.
 This is a base language model, not an assistant. The prompt menu is closed on
 purpose: a small set of fixed, curated WikiText-style continuations that the
 model handles reasonably well. Free-form prompt input is intentionally not
-supported.
+supported. Each Generate run draws a fresh random sampling seed, so clicking
+Generate again produces a different completion from the same prompt.
 
 ## Deployment-only repository
 
@@ -36,7 +37,7 @@ checkpoints, or reports.
 
 - `index.html` — page layout and honest "what it can / cannot do" cards
 - `styles.css` — warm editorial paper + dark routing console
-- `app.js` — model loading, closed prompt menu, token-by-token streaming, live routing strip
+- `app.js` — model loading, closed prompt menu, token-by-token streaming with a fresh random seed per run, live routing strip
 - `olmoe_engine.js` — pure-JS int8 inference runtime with per-layer KV cache (needed by the browser app)
 - `data.js` — pre-generated metrics + fixed prompt menu (token ids embedded; no build step needed at runtime)
 - `model/olmoe_v2.bin`, `model/olmoe_v2.json` — int8 weights + manifest
