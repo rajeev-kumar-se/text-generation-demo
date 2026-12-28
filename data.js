@@ -2,7 +2,7 @@ window.OLMOE_DATA = {
   "stats": {
     "test_bpc": "1.194",
     "test_ppl": "18.46",
-    "test_ce": "2.916",
+    "test_ce": "2.9157",
     "top1": "43.32%",
     "tokens_seen": "382.8M",
     "epochs_sub": "≈2.50 epochs · WT-103 train",
@@ -26,7 +26,6 @@ window.OLMOE_DATA = {
         263,
         260
       ],
-      "seed": 14,
       "temperature": 0.8,
       "top_p": 0.9,
       "min_new": 32,
@@ -44,7 +43,6 @@ window.OLMOE_DATA = {
         1072,
         283
       ],
-      "seed": 70,
       "temperature": 0.7,
       "top_p": 0.9,
       "min_new": 32,
@@ -62,7 +60,6 @@ window.OLMOE_DATA = {
         1466,
         283
       ],
-      "seed": 35,
       "temperature": 0.7,
       "top_p": 0.9,
       "min_new": 32,
@@ -80,7 +77,6 @@ window.OLMOE_DATA = {
         2078,
         367
       ],
-      "seed": 9,
       "temperature": 0.8,
       "top_p": 0.9,
       "min_new": 32,
@@ -97,7 +93,6 @@ window.OLMOE_DATA = {
         2294,
         283
       ],
-      "seed": 14,
       "temperature": 0.7,
       "top_p": 0.9,
       "min_new": 32,
@@ -115,7 +110,6 @@ window.OLMOE_DATA = {
         283,
         260
       ],
-      "seed": 3,
       "temperature": 0.7,
       "top_p": 0.9,
       "min_new": 32,
@@ -133,7 +127,6 @@ window.OLMOE_DATA = {
         3473,
         283
       ],
-      "seed": 6,
       "temperature": 0.7,
       "top_p": 0.9,
       "min_new": 32,
@@ -151,7 +144,6 @@ window.OLMOE_DATA = {
         1072,
         338
       ],
-      "seed": 0,
       "temperature": 0.8,
       "top_p": 0.9,
       "min_new": 32,

@@ -4,17 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>OLMoE from Scratch — Sparse MoE Language Model in the Browser</title>
-  <meta name="description" content="A 16.4M-parameter OLMoE-style mixture-of-experts language model trained from scratch on WikiText-103. Pick from a fixed menu of curated prompts and watch it generate in your browser — no server, no API.">
+  <meta name="description" content="A 16.37M-parameter OLMoE-style mixture-of-experts language model trained from scratch on WikiText-103. Pick from a fixed menu of curated prompts and watch it generate in your browser — no server, no API.">
   <meta name="theme-color" content="#f3efe5">
-  <meta property="og:title" content="OLMoE from Scratch — 64 experts, 8 per token">
-  <meta property="og:description" content="A 16.4M-parameter sparse MoE language model trained from scratch on WikiText-103. Runs 100% in your browser with a fixed menu of curated prompts.">
+  <meta property="og:title" content="OLMoE from Scratch — 8 of 64 experts per layer">
+  <meta property="og:description" content="A 16.37M-parameter sparse MoE language model trained from scratch on WikiText-103. Runs 100% in your browser with a fixed menu of curated prompts.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://rajeev-kumar-se.github.io/text-generation-demo/">
   <link rel="canonical" href="https://rajeev-kumar-se.github.io/text-generation-demo/">
   <meta property="og:image:alt" content="OLMoE from Scratch: a tiny sparse mixture-of-experts language model that runs entirely in the browser.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="OLMoE from Scratch — 64 experts, 8 per token">
-  <meta name="twitter:description" content="A 16.4M-parameter sparse MoE language model trained from scratch on WikiText-103. Runs 100% in your browser.">
+  <meta name="twitter:title" content="OLMoE from Scratch — 8 of 64 experts per layer">
+  <meta name="twitter:description" content="A 16.37M-parameter sparse MoE language model trained from scratch on WikiText-103. Runs 100% in your browser.">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -49,7 +49,7 @@
     </a>
     <nav class="site-nav" aria-label="Primary">
       <a href="#how">How it works</a>
-      <a href="#receipts">Receipts</a>
+      <a href="#receipts">Evaluation</a>
       <a class="nav-ext" href="https://github.com/rajeev-kumar-se/text-generation-demo" target="_blank" rel="noopener">Source <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
@@ -58,17 +58,17 @@
     <div class="wrap">
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero-main">
-          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> Open Mixture-of-Experts · in the browser</p>
-          <h1 id="hero-title">64 experts.<br><em>8</em> per token.<span class="small-line">Trained from scratch on WikiText-103.</span></h1>
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> OLMoE: Open Mixture-of-Experts Language Models</p>
+          <h1 id="hero-title">64 experts.<br><em>8</em> per token.<span class="small-line">In each of four transformer layers.</span></h1>
         </div>
         <div class="hero-side">
           <p class="lede">
-            A <strong>16.4M-parameter OLMoE-style language model</strong> — 64 fine-grained SwiGLU experts per layer, top-8 dropless routing, only 3.98M parameters active per token — trained from scratch on WikiText-103. Pick one of the fixed prompts and watch every token get routed live, right here in your browser.
+            A <strong>16.37M-parameter OLMoE-style language model</strong> — 64 fine-grained SwiGLU experts per layer, top-8 dropless routing, only 3.98M parameters active per token — trained from scratch on WikiText-103. Pick one of the fixed prompts and watch every token get routed live, right here in your browser.
           </p>
           <dl class="hero-stats" aria-label="Model at a glance">
             <div class="stat">
               <dt>Total params</dt>
-              <dd>16.4<small>M</small></dd>
+              <dd>16.37<small>M</small></dd>
             </div>
             <div class="stat">
               <dt>Active / token</dt>
@@ -100,7 +100,7 @@
             <div class="panel-label"><span>Curated prompts</span><span class="count" id="prompt-count">8 fixed</span></div>
             <div class="prompt-list" id="prompt-list" role="group" aria-label="Choose a prompt"></div>
             <p class="prompt-note">
-              <strong>Closed menu on purpose.</strong> This is a tiny base language model, not an instruction-tuned assistant — these prompts are fixed, hand-picked continuations that the model handles well. Free-form prompt input is intentionally not supported.
+              <strong>Eight sample prompts.</strong> Choose a prompt to generate a continuation. Each run uses a fresh seed. This small base model can repeat itself or invent facts.
             </p>
           </form>
 
@@ -115,7 +115,7 @@
             <div class="output-stage">
               <pre class="output-text" id="output-text" aria-live="polite"><span class="prompt-echo">Loading the model…</span></pre>
               <div class="output-foot">
-                <span class="status"><i class="status-dot" id="status-dot" aria-hidden="true"></i><span id="status-text">fetching 17.0 MB int8 weights</span></span>
+                <span class="status"><i class="status-dot" id="status-dot" aria-hidden="true"></i><span id="status-text">fetching 16.97 MB int8 weights</span></span>
                 <button class="copy-btn" id="copy-btn" type="button" disabled>copy text</button>
               </div>
               <div class="loading-veil" id="loading-veil">
@@ -143,7 +143,7 @@
         <div class="honest-card is-can">
           <h3>What it can do</h3>
           <p>Continue encyclopedic, Wikipedia-style text from the fixed prompts: headers, dates, place names, and the punctuation rhythms of WikiText-103.</p>
-          <p>Show sparse routing honestly: each generated token activates 8 of 64 experts in each of 4 layers, and the strip below the text lights up the ones the router picked.</p>
+          <p>Show sparse routing: each generated token activates 8 of 64 experts in each of 4 layers, and the strip below the text lights up the ones the router picked.</p>
         </div>
         <div class="honest-card is-cannot">
           <h3>What it cannot do</h3>
@@ -151,17 +151,17 @@
           <p>Reliably handle arbitrary prompts. Free-form input is closed for that reason; even the curated completions will drift, repeat, or break after a sentence or two.</p>
         </div>
         <div class="honest-card">
-          <h3>Why this build exists</h3>
-          <p>An earlier byte-level version (0.86M parameters, 64-byte context, up to 10k steps) produced word salad. This rebuild fixes the embedding initialization, moves to a 4096-token byte-level BPE tokenizer, trains on WikiText-103 for millions of tokens, and replaces the Python expert loop with exact batched expert GEMMs.</p>
-          <p>Every number on this page comes from a single free-GPU training run; see the receipts below.</p>
+          <h3>How to read the scores</h3>
+          <p>The scores below come from the full-precision checkpoint on WikiText-2. Top-1 accuracy measures how often its first choice matched the next token.</p>
+          <p>The browser uses an INT8 export. Simulated quantization raised cross-entropy from 2.9157 to 2.9158 nats per token.</p>
         </div>
       </div>
 
       <dl class="metric-strip" aria-label="Held-out test metrics">
         <div class="metric">
-          <dt>Test bits / byte</dt>
+          <dt>Est. bits / byte</dt>
           <dd data-stat="test_bpc">—</dd>
-          <span class="metric-sub">WikiText-2 raw test</span>
+          <span class="metric-sub">WikiText-2 · FP32</span>
         </div>
         <div class="metric">
           <dt>Test perplexity</dt>
@@ -224,7 +224,7 @@
                   <div class="expert-bank" id="arch-expert-bank" aria-hidden="true"></div>
                   <div class="moe-math">
                     <b>y</b> = Σ<sub>i∈Top8</sub> p<sub>i</sub> · Expert<sub>i</sub>(x)<br>
-                    Expert: SiLU(xW<sub>gate</sub>) ⊙ (xW<sub>up</sub>) W<sub>down</sub><br>
+                    Expert: [SiLU(xW<sub>gate</sub>) ⊙ (xW<sub>up</sub>)] W<sub>down</sub><br>
                     LB = E · Σ f<sub>i</sub> P<sub>i</sub> · λ = 0.01<br>
                     z-loss = mean(logsumexp(router logits)²) · β = 0.001
                   </div>
@@ -242,13 +242,13 @@
         <aside class="arch-side">
           <div class="fact-card is-dark">
             <h3>In the browser</h3>
-            <p>One static <code>17.0 MB</code> int8 weight file, a pure-JavaScript forward pass with a per-layer KV cache, and no ONNX runtime, no WebGPU requirement, no network calls after load.</p>
-            <p>Each token runs all 4 layers over just 8 of 64 experts per layer — about 3.2M multiply-adds per token in plain JS.</p>
+            <p>One static <code>16.97 MB</code> int8 weight file, a pure-JavaScript forward pass with a per-layer KV cache, and no ONNX runtime, no WebGPU requirement, no network calls after load.</p>
+            <p>Each layer selects 8 of its 64 experts for each token. The KV cache lets the model reuse attention keys and values from earlier tokens.</p>
           </div>
           <div class="fact-card">
             <h3>During training</h3>
-            <p>The Python model evaluates all 64 experts exactly (dropless) using padded batched GEMMs instead of a Python loop over experts — the same router, the same top-8, one batched call per gate/up and down projection.</p>
-            <p><code>AdamW</code> with OLMoE's betas (0.9, 0.95), weight decay 0.1, linear warmup to 2.5e-3 and cosine decay to 10%, grad clip 1.0, fp16 autocast.</p>
+            <p>Training groups the selected tokens by expert and uses padded batched matrix multiplies. Each token goes to eight experts per layer, with no dropped assignments.</p>
+            <p><code>AdamW</code> with OLMoE's betas (0.9, 0.95), weight decay 0.1, linear warmup to 2.5e-3 and planned cosine decay to 10%, grad clip 1.0, fp16 autocast.</p>
           </div>
           <div class="fact-card">
             <h3>Quantization</h3>
@@ -263,11 +263,11 @@
     <div class="wrap section" id="receipts">
       <div class="section-head">
         <div>
-          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> Receipts</p>
-          <h2>One seed, one T4, <em>every number</em> from the run log.</h2>
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> Evaluation</p>
+          <h2>One training run on <em>one T4.</em></h2>
         </div>
         <p>
-          Trained on the WikiText-103 raw training split, validated on the standard WikiText-103/2 validation split, and tested once on the official WikiText-2 raw test split after checkpoint selection. Bits per byte uses the measured bytes-per-token ratio so it is comparable across tokenizers.
+          Training stopped at step 46,726 of 120,000 after 90 minutes. The best validation checkpoint (step 46,000) was evaluated on WikiText-2 and exported for this demo. Bits per byte is an estimate using the full file size and the predictions scored in complete blocks.
         </p>
       </div>
 
@@ -280,12 +280,12 @@
                 <tr><th scope="row">Parameters</th><td>16,370,880 total · 3,984,576 active/token (24.3%) · untied embeddings</td></tr>
                 <tr><th scope="row">Data</th><td>WikiText-103 raw train · 4,096-vocab byte-level BPE trained on 50M chars · context 256 tokens</td></tr>
                 <tr><th scope="row">Optimizer</th><td><code>AdamW</code> · β = (0.9, 0.95) · ε = 1e-8 · wd = 0.1 · clip = 1.0</td></tr>
-                <tr><th scope="row">Schedule</th><td>Linear warmup 1,000 steps → cosine decay to 10% · peak LR <span data-stat="peak_lr">—</span></td></tr>
+                <tr><th scope="row">Schedule</th><td>Linear warmup 1,000 steps → planned cosine decay to 10% · peak LR <span data-stat="peak_lr">—</span></td></tr>
                 <tr><th scope="row">Batch</th><td data-stat="batch_line">—</td></tr>
                 <tr><th scope="row">Aux losses</th><td>0.01 load-balancing + 0.001 router z-loss (dropless top-8)</td></tr>
                 <tr><th scope="row">Hardware / time</th><td data-stat="runtime_line">—</td></tr>
-                <tr><th scope="row">Test split</th><td>WikiText-2 raw test · <span data-stat="test_tokens">—</span> tokens · <span data-stat="test_bytes">—</span> bytes</td></tr>
-                <tr><th scope="row">Test metrics</th><td>CE <span data-stat="test_ce">—</span> · PPL <span data-stat="test_ppl">—</span> · <span data-stat="test_bpc">—</span> bits/byte · top-1 <span data-stat="top1">—</span></td></tr>
+                <tr><th scope="row">Test split</th><td>WikiText-2 raw test · <span data-stat="test_tokens">—</span> predictions · <span data-stat="test_bytes">—</span> file bytes</td></tr>
+                <tr><th scope="row">FP32 test metrics</th><td>CE <span data-stat="test_ce">—</span> · PPL <span data-stat="test_ppl">—</span> · <span data-stat="test_bpc">—</span> bits/byte · top-1 <span data-stat="top1">—</span></td></tr>
               </tbody>
             </table>
           </div>
@@ -296,23 +296,18 @@
             <div class="table-scroll">
               <table class="receipts">
                 <thead>
-                  <tr><th scope="col" style="width: 46%;">Compared with v1</th><th scope="col">v1 (repo)</th><th scope="col">v2 (this page)</th></tr>
+                  <tr><th scope="col">WikiText-2</th><th scope="col">FP32</th><th scope="col">INT8 simulation</th></tr>
                 </thead>
                 <tbody>
-                  <tr><th scope="row">Tokenizer</th><td>bytes, 256</td><td>byte-level BPE, 4096</td></tr>
-                  <tr><th scope="row">Context</th><td>64 bytes</td><td>256 tokens (~900 bytes)</td></tr>
-                  <tr><th scope="row">Training data</th><td>WikiText-2 train, 10.3 MB</td><td>WikiText-103 train, 540 MB</td></tr>
-                  <tr><th scope="row">Params total / active</th><td>0.86M / 0.17M</td><td>16.37M / 3.98M</td></tr>
-                  <tr><th scope="row">Embedding init</th><td>PyTorch default std 1.0</td><td>truncated normal std 0.02</td></tr>
-                  <tr><th scope="row">Optimizer</th><td>AdamW defaults, constant 3e-3</td><td>OLMoE betas, wd 0.1, warmup + cosine</td></tr>
-                  <tr><th scope="row">MoE compute</th><td>Python loop over 64 experts</td><td>exact padded batched GEMMs</td></tr>
-                  <tr><th scope="row">Test bits/byte</th><td>2.230 (2k steps) / 1.910 (10k)</td><td><span data-stat="test_bpc">—</span></td></tr>
+                  <tr><th scope="row">Top-1 accuracy</th><td data-stat="top1">—</td><td>43.34%</td></tr>
+                  <tr><th scope="row">Perplexity</th><td data-stat="test_ppl">—</td><td>18.46</td></tr>
+                  <tr><th scope="row">Nats / token</th><td data-stat="test_ce">—</td><td data-stat="int8_test_ce">—</td></tr>
                 </tbody>
               </table>
             </div>
           </div>
           <p style="margin-top: 14px; font-size: 0.8rem; color: var(--muted); line-height: 1.6;">
-            The browser model is exported directly from the best-validation checkpoint; no separate distillation or fine-tuning step is applied before quantization. All weights and evaluation metadata needed by this demo are served from this static site.
+            Both columns use the same checkpoint and test data. The INT8 column simulates quantization offline. The browser can produce slightly different results due to floating-point arithmetic.
           </p>
         </div>
       </div>
@@ -322,7 +317,7 @@
   <footer class="site-footer">
     <div class="footer-inner">
       <p>
-        A static page: no backend, no API keys, no tracking, and no inference cost beyond your own browser. The 17.0 MB int8 model and tokenizer table are fetched once from the same static site. Contents of the completions are the model's, not a claim of fact.
+        A static page: no backend, no API keys, no tracking, and no inference cost beyond your own browser. The 16.97 MB int8 model and tokenizer table are fetched once from the same static site. Contents of the completions are the model's, not a claim of fact.
       </p>
       <div class="footer-links">
         <a href="https://github.com/rajeev-kumar-se/text-generation-demo" target="_blank" rel="noopener">This demo's source ↗</a>

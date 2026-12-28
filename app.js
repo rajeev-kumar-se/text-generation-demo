@@ -229,7 +229,7 @@
   async function fetchWithProgress(url, onProgress) {
     const res = await fetch(url);
     if (!res.ok) throw new Error(url + " → HTTP " + res.status);
-    const total = Number(res.headers.get("content-length")) || 0;
+    const total = res.headers.has("content-encoding") ? 0 : Number(res.headers.get("content-length")) || 0;
     if (!res.body || typeof res.body.getReader !== "function") {
       const buf = await res.arrayBuffer();
       onProgress(buf.byteLength, buf.byteLength);
@@ -271,8 +271,8 @@
         const pct = total > 0 ? Math.min(100, Math.round((received / total) * 100)) : 0;
         progressFill.style.width = pct + "%";
         veilDetail.textContent = total > 0
-          ? "Downloading int8 weights · " + (received / 1048576).toFixed(1) + " / " + (total / 1048576).toFixed(1) + " MB (" + pct + "%)"
-          : "Downloading int8 weights · " + (received / 1048576).toFixed(1) + " MB";
+          ? "Downloading int8 weights · " + (received / 1e6).toFixed(2) + " / " + (total / 1e6).toFixed(2) + " MB (" + pct + "%)"
+          : "Downloading int8 weights · " + (received / 1e6).toFixed(2) + " MB";
       });
     } catch (err) {
       loadingFailed(err);
@@ -289,7 +289,7 @@
     runBtn.disabled = false;
     document.querySelectorAll(".prompt-btn").forEach((b) => (b.disabled = false));
     const stepTxt = manifest.step ? " · step " + fmtInt(manifest.step) : "";
-    modelMeta.textContent = "int8 · " + (buffer.byteLength / 1048576).toFixed(1) + " MB" + stepTxt;
+    modelMeta.textContent = "int8 · " + (buffer.byteLength / 1e6).toFixed(2) + " MB" + stepTxt;
     setStatus("ready", "model loaded · ready");
     updateOutputPlaceholder();
     // Auto-run the first curated prompt, like a REPL demo.
@@ -432,10 +432,10 @@
         genSpan.textContent = cleanText(partial);
 
         const complete = genIds.length >= minNew && endsSentence(partial);
-        if (complete || step === p.max_new - 1) break;
         // Forward the just-sampled token and record its routing decision.
         logits = model.forward(next, true);
         updateRouting(model.lastRouting);
+        if (complete || step === p.max_new - 1) break;
 
         const now = performance.now();
         if (now - lastYield > 32) {

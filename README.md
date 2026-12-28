@@ -11,8 +11,25 @@ backend, no API, no ONNX runtime, no WebGPU requirement.
 This is a base language model, not an assistant. The prompt menu is closed on
 purpose: a small set of fixed, curated WikiText-style continuations that the
 model handles reasonably well. Free-form prompt input is intentionally not
-supported. Each Generate run draws a fresh random sampling seed, so clicking
-Generate again produces a different completion from the same prompt.
+supported. Each Generate run draws a fresh random sampling seed, so repeating
+a prompt can produce a different completion.
+
+## Evaluation
+
+Training processed 382,779,392 tokens in 46,726 steps on one Tesla T4.
+The browser uses the best validation checkpoint (step 46,000).
+
+| WikiText-2 raw test | FP32 | Simulated INT8 |
+| --- | ---: | ---: |
+| Next-token accuracy | 43.32% | 43.34% |
+| Perplexity per BPE token | 18.46 | 18.46 |
+| Cross-entropy (nats/token) | 2.9157 | 2.9158 |
+
+These are offline scores on 366,336 predictions in complete 256-token blocks.
+The reported 1.194 bits/byte is approximate because it uses the entire file
+size (1,290,590 bytes). Browser arithmetic can differ from INT8 simulation.
+The tokenizer has 4,096 entries. The app displays the experts selected for
+the latest generated token in each of the four layers.
 
 ## Deployment-only repository
 
@@ -65,7 +82,7 @@ minute). `.nojekyll` is required so Jekyll does not filter files.
 `model/olmoe_v2.bin` (16.97 MB) is fetched once and cached by the browser.
 There is no server process and no cost.
 
-## Honest limits
+## Limitations
 
 - 16.37M total / 3.98M active parameters, one seed, one time-bounded T4 run on
   WikiText-103. It is not OLMoE-1B-7B and does not approach modern LLM quality.
